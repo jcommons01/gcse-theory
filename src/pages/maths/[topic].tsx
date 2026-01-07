@@ -2,6 +2,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
+import TopBar from "@/components/TopBar";
 import { mathsTopics } from "@/lib/mathsTopics";
 import { mathsQuestions } from "@/lib/questions/maths";
 import QuestionCountModal from "@/components/QuestionCountModal";
@@ -246,36 +247,6 @@ export default function MathsTopicPage() {
         </div>
       </main>
     </>
-  );
-}
-
-function TopBar() {
-  return (
-    <div className="border-b border-white/10 bg-black/10 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 lg:max-w-[1200px] xl:max-w-[1400px]">
-        <Link href="/?subject=maths" className="text-lg font-semibold tracking-tight">
-          GCSE Theory
-        </Link>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/about"
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10"
-          >
-            How it works
-          </Link>
-
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm hover:bg-white/10"
-            aria-label="Menu"
-            onClick={() => {}}
-          >
-            ☰
-          </button>
-        </div>
-      </div>
-    </div>
   );
 }
 

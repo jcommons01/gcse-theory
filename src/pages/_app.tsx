@@ -1,11 +1,17 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { AuthProvider } from "@/context/AuthContext";
+import Footer from "@/components/Footer";
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <AuthProvider>
-      <Component {...pageProps} />
+      <div className="flex min-h-screen flex-col">
+        <div className="flex-1">
+          <Component {...pageProps} />
+        </div>
+        <Footer />
+      </div>
     </AuthProvider>
   );
 }
