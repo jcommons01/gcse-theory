@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/router";
+import { doc, increment, serverTimestamp, setDoc } from "firebase/firestore";
 import type { MCQQuestion } from "@/lib/questions/types";
+import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 
 type ResultQuestion = {
   id?: string;
@@ -58,6 +61,7 @@ export default function Quiz({
   onRestart?: () => void;
 }) {
   const router = useRouter();
+  const { user } = useAuth();
 
   // Seed forces a full re-shuffle when user retries
   const [seed, setSeed] = useState(0);
@@ -93,7 +97,7 @@ export default function Quiz({
     return undefined;
   }
 
-  function buildAndStoreAttempt() {
+  function buildAndStoreAttempt(): QuizAttempt {
     const subject = inferSubjectFromPath(router.asPath);
     const topicId = typeof router.query.topic === "string" ? router.query.topic : undefined;
     const subtopicId =
@@ -136,11 +140,49 @@ export default function Quiz({
     if (typeof window !== "undefined") {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(attempt));
     }
+
+    return attempt;
   }
 
-  function finishQuiz() {
+  async function recordProgress(attempt: QuizAttempt) {
+    if (!user?.uid) return;
+    if (!attempt.subject || !attempt.topicId || !attempt.subtopicId) return;
+
+    try {
+      const key = `${attempt.subject}_${attempt.topicId}_${attempt.subtopicId}`;
+      const ref = doc(db, "users", user.uid, "progress", key);
+
+      const percent = Math.round(
+        (attempt.correct / Math.max(1, attempt.total)) * 100
+      );
+
+      await setDoc(
+        ref,
+        {
+          subject: attempt.subject,
+          topicId: attempt.topicId,
+          subtopicId: attempt.subtopicId,
+          attempts: increment(1),
+          totalAnswered: increment(attempt.total),
+          totalCorrect: increment(attempt.correct),
+          lastScore: attempt.correct,
+          lastTotal: attempt.total,
+          lastPercent: percent,
+          lastAttemptAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("Error recording quiz progress", err);
+      }
+    }
+  }
+
+  async function finishQuiz() {
     setFinished(true);
-    buildAndStoreAttempt();
+    const attempt = buildAndStoreAttempt();
+    await recordProgress(attempt);
     router.push("/results");
   }
 

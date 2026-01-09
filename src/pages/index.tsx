@@ -214,8 +214,11 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>GCSE Theory</title>
-        <meta name="description" content="GCSE revision made simple." />
+        <title>GCSE Theory | Calm GCSE revision for Maths, English and Science</title>
+        <meta
+          name="description"
+          content="Practise GCSE Maths, English and Science with short, exam-style questions and instant feedback. Build confidence for your GCSEs a few minutes at a time."
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
@@ -241,16 +244,16 @@ export default function Home() {
               ].join(" ")}
             >
               <span className="h-2 w-2 rounded-full bg-white/80" />
-              Main topics
+              Calm, focused GCSE revision
             </span>
 
             <h1 className="mx-auto mt-4 max-w-4xl text-3xl font-semibold tracking-tight sm:text-5xl">
-              Choose a subject, then pick a topic.
+              Pass your GCSEs with short, clear quizzes.
             </h1>
 
             <p className="mx-auto mt-4 max-w-2xl text-white/80">
-              Fun, simple GCSE quizzes with instant feedback. No confusion. No
-              overwhelm.
+              Practise real exam-style questions for Maths, English and Science with
+              instant feedback — a calmer way to revise a few minutes at a time.
             </p>
           </div>
 
@@ -319,8 +322,74 @@ export default function Home() {
             </div>
 
             <div className="mx-auto mt-8 max-w-5xl rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-white/80 text-center">
-              Tip: We’ll keep the design playful and clear — then add past-paper
-              style questions once the quiz engine is ready.
+              Tip: Make revision feel lighter — practise little and often here so
+              you can walk into your GCSE exams with confidence.
+            </div>
+          </div>
+
+          {/* What you'll learn */}
+          <div className="mt-14 grid gap-8 rounded-3xl border border-white/10 bg-white/5 p-6 text-sm text-white/80 backdrop-blur-xl sm:grid-cols-3 sm:p-8">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight text-white">Maths</h2>
+              <p className="mt-2 text-xs text-white/65">
+                Build fluency with the question types that keep coming up in exams.
+              </p>
+              <ul className="mt-3 space-y-1.5 text-xs text-white/70">
+                <li>Number skills: fractions, decimals, percentages, standard form.</li>
+                <li>Algebra: equations, graphs, sequences and inequalities.</li>
+                <li>Geometry & measures, ratio & proportion, statistics, probability.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-base font-semibold tracking-tight text-white">English</h2>
+              <p className="mt-2 text-xs text-white/65">
+                Practise the skills examiners look for in every paper.
+              </p>
+              <ul className="mt-3 space-y-1.5 text-xs text-white/70">
+                <li>Reading skills: inference, language and structure questions.</li>
+                <li>Writing: descriptive, narrative and transactional practice.</li>
+                <li>SPaG and language techniques so answers sound exam-ready.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-base font-semibold tracking-tight text-white">Science</h2>
+              <p className="mt-2 text-xs text-white/65">
+                Short questions across Biology, Chemistry and Physics.
+              </p>
+              <ul className="mt-3 space-y-1.5 text-xs text-white/70">
+                <li>Biology: cells, systems, inheritance and ecology.</li>
+                <li>Chemistry: atoms, bonding, reactions and calculations.</li>
+                <li>Physics: energy, forces, electricity and required practicals.</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* How GCSE Theory helps */}
+          <div className="mt-12 grid gap-6 text-sm text-white/80 sm:grid-cols-3">
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
+              <h3 className="text-base font-semibold text-white">Bite-sized practice</h3>
+              <p className="mt-2 text-xs text-white/70">
+                Quick sets of questions you can finish between lessons or in a short
+                revision session — no huge, overwhelming papers.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
+              <h3 className="text-base font-semibold text-white">Instant feedback</h3>
+              <p className="mt-2 text-xs text-white/70">
+                See clear explanations after every question so you know exactly why
+                an answer is right (or not quite there yet).
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
+              <h3 className="text-base font-semibold text-white">Free to start</h3>
+              <p className="mt-2 text-xs text-white/70">
+                Try a selection of questions in every subject for free. When you
+                want everything unlocked, upgrade to Pro for £4.99 per month.
+              </p>
             </div>
           </div>
         </div>

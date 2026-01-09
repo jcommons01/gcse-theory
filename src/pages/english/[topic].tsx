@@ -6,6 +6,8 @@ import TopBar from "@/components/TopBar";
 import { englishTopics } from "@/lib/englishTopics";
 import { englishQuestions } from "@/lib/questions/english";
 import QuestionCountModal from "@/components/QuestionCountModal";
+import { useAuth } from "@/context/AuthContext";
+import { isSubtopicLocked } from "@/lib/access";
 
 type Accent = {
   ring: string;
@@ -28,6 +30,7 @@ const BASE_OPTIONS = [5, 10, 15, 20, 30];
 
 export default function EnglishTopicPage() {
   const router = useRouter();
+  const { isPro } = useAuth();
   const topicSlug = typeof router.query.topic === "string" ? router.query.topic : "";
 
   const topic = englishTopics.find((t) => t.id === topicSlug);
@@ -197,44 +200,74 @@ export default function EnglishTopicPage() {
             </div>
 
             <div className="grid gap-4 sm:hidden">
-              {topic.subtopics.map((s) => (
-                <SubtopicCard
-                  key={s.id}
-                  topicId={topic.id}
-                  sub={s}
-                  cardTop={englishAccent.cardTop}
-                  onStart={() => openModalForSubtopic(s.id)}
-                  questionCount={englishQuestions?.[topic.id]?.[s.id]?.length ?? 0}
-                />
-              ))}
+              {topic.subtopics.map((s, idx) => {
+                const locked = isSubtopicLocked({
+                  isPro,
+                  subject: "english",
+                  topicId: topic.id,
+                  subtopicIndex: idx,
+                });
+
+                return (
+                  <SubtopicCard
+                    key={s.id}
+                    topicId={topic.id}
+                    sub={s}
+                    cardTop={englishAccent.cardTop}
+                    onStart={() => openModalForSubtopic(s.id)}
+                    questionCount={englishQuestions?.[topic.id]?.[s.id]?.length ?? 0}
+                    locked={locked}
+                  />
+                );
+              })}
             </div>
 
             <div className="hidden sm:flex sm:flex-wrap sm:justify-center sm:gap-4 lg:hidden">
-              {topic.subtopics.map((s) => (
-                <div key={s.id} className="w-[340px]">
-                  <SubtopicCard
-                    topicId={topic.id}
-                    sub={s}
-                    cardTop={englishAccent.cardTop}
-                    onStart={() => openModalForSubtopic(s.id)}
-                    questionCount={englishQuestions?.[topic.id]?.[s.id]?.length ?? 0}
-                  />
-                </div>
-              ))}
+              {topic.subtopics.map((s, idx) => {
+                const locked = isSubtopicLocked({
+                  isPro,
+                  subject: "english",
+                  topicId: topic.id,
+                  subtopicIndex: idx,
+                });
+
+                return (
+                  <div key={s.id} className="w-[340px]">
+                    <SubtopicCard
+                      topicId={topic.id}
+                      sub={s}
+                      cardTop={englishAccent.cardTop}
+                      onStart={() => openModalForSubtopic(s.id)}
+                      questionCount={englishQuestions?.[topic.id]?.[s.id]?.length ?? 0}
+                      locked={locked}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             <div className="hidden lg:flex lg:flex-wrap lg:justify-center lg:gap-4">
-              {topic.subtopics.map((s) => (
-                <div key={s.id} className="w-[280px] xl:w-[300px]">
-                  <SubtopicCard
-                    topicId={topic.id}
-                    sub={s}
-                    cardTop={englishAccent.cardTop}
-                    onStart={() => openModalForSubtopic(s.id)}
-                    questionCount={englishQuestions?.[topic.id]?.[s.id]?.length ?? 0}
-                  />
-                </div>
-              ))}
+              {topic.subtopics.map((s, idx) => {
+                const locked = isSubtopicLocked({
+                  isPro,
+                  subject: "english",
+                  topicId: topic.id,
+                  subtopicIndex: idx,
+                });
+
+                return (
+                  <div key={s.id} className="w-[280px] xl:w-[300px]">
+                    <SubtopicCard
+                      topicId={topic.id}
+                      sub={s}
+                      cardTop={englishAccent.cardTop}
+                      onStart={() => openModalForSubtopic(s.id)}
+                      questionCount={englishQuestions?.[topic.id]?.[s.id]?.length ?? 0}
+                      locked={locked}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             <div className="mx-auto mt-8 max-w-5xl rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-white/80 text-center">
@@ -266,14 +299,18 @@ function SubtopicCard({
   cardTop,
   onStart,
   questionCount,
+  locked,
 }: {
   topicId: string;
   sub: { id: string; title: string; description: string };
   cardTop: string;
   onStart: () => void;
   questionCount: number;
+  locked?: boolean;
 }) {
   const disabled = questionCount === 0;
+
+  const showLocked = locked && !disabled;
 
   return (
     <button
@@ -301,8 +338,18 @@ function SubtopicCard({
             <span className="text-base">📘</span>
           </div>
 
-          <div className="min-w-0">
-            <h3 className="line-clamp-1 text-base font-semibold">{sub.title}</h3>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="line-clamp-1 text-base font-semibold">{sub.title}</h3>
+
+              {showLocked && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] leading-none text-white/90">
+                  <span className="text-[11px]">🔒</span>
+                  <span>Pro</span>
+                </span>
+              )}
+            </div>
+
             <p className="mt-1 line-clamp-2 text-sm text-white/75">{sub.description}</p>
           </div>
         </div>
@@ -319,10 +366,12 @@ function SubtopicCard({
                 "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition",
                 disabled
                   ? "border-white/10 bg-white/5 opacity-40"
+                  : showLocked
+                  ? "border-white/10 bg-white/5 text-white/80 group-hover:bg-white/10"
                   : "border-white/10 bg-white/5 text-white/70 group-hover:text-white group-hover:bg-white/10",
               ].join(" ")}
             >
-              Start <span className="opacity-80">→</span>
+              {showLocked ? "Unlock" : "Start"} <span className="opacity-80">→</span>
             </span>
           </div>
         </div>

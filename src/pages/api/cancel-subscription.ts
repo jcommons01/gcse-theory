@@ -25,13 +25,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       cancel_at_period_end: true,
     });
 
-    await setDoc(
-      ref,
-      {
-        isPro: false,
-      },
-      { merge: true }
-    );
+    // We let the Stripe webhook update isPro and related fields based on
+    // subscription status, so the user keeps access until the end of the
+    // current billing period.
 
     return res.status(200).json({ ok: true });
   } catch (err: any) {

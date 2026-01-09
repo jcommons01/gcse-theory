@@ -85,6 +85,36 @@ export default function About() {
                 mistakes, and feel a little more prepared for your GCSEs.
               </p>
             </section>
+
+            <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <h2 className="text-lg font-semibold">Tracking your progress</h2>
+              <p className="mt-3 text-sm text-white/80">
+                When you&apos;re signed in, every quiz you finish quietly updates your
+                progress. GCSE Theory keeps a running picture of how many
+                questions you&apos;ve answered and how often you&apos;re getting them right
+                in each subtopic.
+              </p>
+              <p className="mt-3 text-sm text-white/80">
+                You can see this on the <Link href="/progress" className="font-semibold underline underline-offset-2">Progress</Link> page, where
+                you&apos;ll find:
+              </p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-white/80">
+                <li>Overall accuracy for Maths, English and Science.</li>
+                <li>
+                  A list of subtopics that currently need the most work, with quick
+                  links to jump straight back into those quizzes.
+                </li>
+                <li>
+                  Simple labels like &quot;Needs work&quot; or &quot;Getting there&quot; so you
+                  instantly know where to focus next.
+                </li>
+              </ul>
+              <p className="mt-3 text-sm text-white/80">
+                The idea isn&apos;t to chase perfect scores, but to give you a calm,
+                honest view of your strengths and gaps so your next revision
+                session is always clear.
+              </p>
+            </section>
           </div>
         </div>
       </main>

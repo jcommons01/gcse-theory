@@ -6,6 +6,8 @@ import TopBar from "@/components/TopBar";
 import { mathsTopics } from "@/lib/mathsTopics";
 import { mathsQuestions } from "@/lib/questions/maths";
 import QuestionCountModal from "@/components/QuestionCountModal";
+import { useAuth } from "@/context/AuthContext"; // <-- adjust import path if yours differs
+import { isSubtopicLocked } from "@/lib/access";
 
 type Accent = {
   ring: string;
@@ -28,8 +30,9 @@ const BASE_OPTIONS = [5, 10, 15, 20, 30];
 
 export default function MathsTopicPage() {
   const router = useRouter();
-  const topicSlug = typeof router.query.topic === "string" ? router.query.topic : "";
+  const { isPro } = useAuth();
 
+  const topicSlug = typeof router.query.topic === "string" ? router.query.topic : "";
   const topic = mathsTopics.find((t) => t.id === topicSlug);
 
   // Modal state
@@ -47,6 +50,10 @@ export default function MathsTopicPage() {
     const filtered = BASE_OPTIONS.filter((n) => n <= availableForPending);
     return filtered.length ? filtered : [availableForPending];
   }, [availableForPending]);
+
+  function goToUpgrade() {
+    router.push("/account"); // change to "/pricing" or "/upgrade" if you have one
+  }
 
   function openModalForSubtopic(subId: string) {
     const available = mathsQuestions?.[topicSlug]?.[subId]?.length ?? 0;
@@ -67,10 +74,8 @@ export default function MathsTopicPage() {
     if (available <= 0) return;
 
     const n = Math.max(1, Math.min(selectedCount, available));
-
     setModalOpen(false);
 
-    // Go to the subtopic page and pass selected count
     router.push(`/maths/${topicSlug}/${pendingSubId}?n=${n}`);
   }
 
@@ -153,7 +158,6 @@ export default function MathsTopicPage() {
         <Background />
         <TopBar />
 
-        {/* Modal (blends with your site styling) */}
         <QuestionCountModal
           open={modalOpen}
           options={modalOptions}
@@ -200,44 +204,74 @@ export default function MathsTopicPage() {
             </div>
 
             <div className="grid gap-4 sm:hidden">
-              {topic.subtopics.map((s) => (
-                <SubtopicCard
-                  key={s.id}
-                  topicId={topic.id}
-                  sub={s}
-                  cardTop={mathsAccent.cardTop}
-                  onStart={() => openModalForSubtopic(s.id)}
-                  questionCount={mathsQuestions?.[topic.id]?.[s.id]?.length ?? 0}
-                />
-              ))}
+              {topic.subtopics.map((s, idx) => {
+                const locked = isSubtopicLocked({
+                  isPro,
+                  subject: "maths",
+                  topicId: topic.id,
+                  subtopicIndex: idx,
+                });
+
+                return (
+                  <SubtopicCard
+                    key={s.id}
+                    sub={s}
+                    cardTop={mathsAccent.cardTop}
+                    questionCount={mathsQuestions?.[topic.id]?.[s.id]?.length ?? 0}
+                    locked={locked}
+                    onUpgrade={goToUpgrade}
+                    onStart={() => openModalForSubtopic(s.id)}
+                  />
+                );
+              })}
             </div>
 
             <div className="hidden sm:flex sm:flex-wrap sm:justify-center sm:gap-4 lg:hidden">
-              {topic.subtopics.map((s) => (
-                <div key={s.id} className="w-[340px]">
-                  <SubtopicCard
-                    topicId={topic.id}
-                    sub={s}
-                    cardTop={mathsAccent.cardTop}
-                    onStart={() => openModalForSubtopic(s.id)}
-                    questionCount={mathsQuestions?.[topic.id]?.[s.id]?.length ?? 0}
-                  />
-                </div>
-              ))}
+              {topic.subtopics.map((s, idx) => {
+                const locked = isSubtopicLocked({
+                  isPro,
+                  subject: "maths",
+                  topicId: topic.id,
+                  subtopicIndex: idx,
+                });
+
+                return (
+                  <div key={s.id} className="w-[340px]">
+                    <SubtopicCard
+                      sub={s}
+                      cardTop={mathsAccent.cardTop}
+                      questionCount={mathsQuestions?.[topic.id]?.[s.id]?.length ?? 0}
+                      locked={locked}
+                      onUpgrade={goToUpgrade}
+                      onStart={() => openModalForSubtopic(s.id)}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             <div className="hidden lg:flex lg:flex-wrap lg:justify-center lg:gap-4">
-              {topic.subtopics.map((s) => (
-                <div key={s.id} className="w-[280px] xl:w-[300px]">
-                  <SubtopicCard
-                    topicId={topic.id}
-                    sub={s}
-                    cardTop={mathsAccent.cardTop}
-                    onStart={() => openModalForSubtopic(s.id)}
-                    questionCount={mathsQuestions?.[topic.id]?.[s.id]?.length ?? 0}
-                  />
-                </div>
-              ))}
+              {topic.subtopics.map((s, idx) => {
+                const locked = isSubtopicLocked({
+                  isPro,
+                  subject: "maths",
+                  topicId: topic.id,
+                  subtopicIndex: idx,
+                });
+
+                return (
+                  <div key={s.id} className="w-[280px] xl:w-[300px]">
+                    <SubtopicCard
+                      sub={s}
+                      cardTop={mathsAccent.cardTop}
+                      questionCount={mathsQuestions?.[topic.id]?.[s.id]?.length ?? 0}
+                      locked={locked}
+                      onUpgrade={goToUpgrade}
+                      onStart={() => openModalForSubtopic(s.id)}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             <div className="mx-auto mt-8 max-w-5xl rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-white/80 text-center">
@@ -263,31 +297,41 @@ function Background() {
 }
 
 function SubtopicCard({
-  topicId,
   sub,
   cardTop,
   onStart,
   questionCount,
+  locked,
+  onUpgrade,
 }: {
-  topicId: string;
   sub: { id: string; title: string; description: string };
   cardTop: string;
   onStart: () => void;
   questionCount: number;
+  locked: boolean;
+  onUpgrade: () => void;
 }) {
-  const disabled = questionCount === 0;
+  const noQuestions = questionCount === 0;
+  const disabled = noQuestions;
+
+  const showLocked = locked && !disabled;
 
   return (
     <button
       type="button"
       onClick={() => {
         if (disabled) return;
+        if (showLocked) {
+          onUpgrade();
+          return;
+        }
         onStart();
       }}
       disabled={disabled}
       className={[
         "group relative block h-full w-full overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-xl transition",
         disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-white/10",
+        showLocked ? "opacity-70" : "",
       ].join(" ")}
     >
       <div className="relative flex h-[170px] flex-col p-5 text-left">
@@ -303,8 +347,18 @@ function SubtopicCard({
             <span className="text-base">📘</span>
           </div>
 
-          <div className="min-w-0">
-            <h3 className="line-clamp-1 text-base font-semibold">{sub.title}</h3>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="line-clamp-1 text-base font-semibold">{sub.title}</h3>
+
+              {showLocked && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] leading-none text-white/90">
+                  <span className="text-[11px]">🔒</span>
+                  <span>Pro</span>
+                </span>
+              )}
+            </div>
+
             <p className="mt-1 line-clamp-2 text-sm text-white/75">{sub.description}</p>
           </div>
         </div>
@@ -315,16 +369,17 @@ function SubtopicCard({
               {questionCount} question{questionCount === 1 ? "" : "s"}
             </span>
 
-            {/* Start pill still works, but doesn't need preventDefault anymore */}
             <span
               className={[
                 "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition",
                 disabled
                   ? "border-white/10 bg-white/5 opacity-40"
+                  : showLocked
+                  ? "border-white/10 bg-white/5 text-white/80 group-hover:bg-white/10"
                   : "border-white/10 bg-white/5 text-white/70 group-hover:text-white group-hover:bg-white/10",
               ].join(" ")}
             >
-              Start <span className="opacity-80">→</span>
+              {showLocked ? "Unlock" : "Start"} <span className="opacity-80">→</span>
             </span>
           </div>
         </div>
@@ -332,4 +387,3 @@ function SubtopicCard({
     </button>
   );
 }
-

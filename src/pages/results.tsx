@@ -2,7 +2,10 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
+import { collection, getDocs } from "firebase/firestore";
 import TopBar from "@/components/TopBar";
+import { useAuth } from "@/context/AuthContext";
+import { db } from "@/lib/firebase";
 
 type ResultQuestion = {
   id?: string;
@@ -30,9 +33,23 @@ type QuizAttempt = {
 
 const STORAGE_KEY = "gcse_latest_quiz_attempt_v1";
 
+type ProgressStat = {
+  id: string;
+  subject?: "maths" | "english" | "science";
+  topicId?: string;
+  subtopicId?: string;
+  attempts: number;
+  totalAnswered: number;
+  totalCorrect: number;
+  lastPercent?: number;
+};
+
 export default function ResultsPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
+  const [progress, setProgress] = useState<ProgressStat[]>([]);
+  const [loadingProgress, setLoadingProgress] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -51,10 +68,81 @@ export default function ResultsPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!user?.uid) {
+      setProgress([]);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingProgress(true);
+
+    (async () => {
+      try {
+        const snap = await getDocs(collection(db, "users", user.uid, "progress"));
+        if (cancelled) return;
+
+        const items: ProgressStat[] = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data() as any;
+          if (!data) return;
+          items.push({
+            id: docSnap.id,
+            subject: data.subject,
+            topicId: data.topicId,
+            subtopicId: data.subtopicId,
+            attempts: data.attempts ?? 0,
+            totalAnswered: data.totalAnswered ?? 0,
+            totalCorrect: data.totalCorrect ?? 0,
+            lastPercent: data.lastPercent,
+          });
+        });
+
+        setProgress(items);
+      } catch (err) {
+        if (process.env.NODE_ENV !== "production") {
+          console.error("Error loading quiz progress", err);
+        }
+        setProgress([]);
+      } finally {
+        if (!cancelled) setLoadingProgress(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid]);
+
   const percent = useMemo(() => {
     if (!attempt) return 0;
     return Math.round((attempt.correct / Math.max(1, attempt.total)) * 100);
   }, [attempt]);
+
+  const weakest = useMemo(() => {
+    if (!progress.length) return [] as Array<ProgressStat & { accuracy: number }>;
+
+    const withAccuracy = progress
+      .map((p) => {
+        const accuracy =
+          p.totalAnswered > 0
+            ? p.totalCorrect / p.totalAnswered
+            : p.lastPercent !== undefined
+            ? p.lastPercent / 100
+            : 0;
+        return { ...p, accuracy };
+      })
+      .filter((p) => p.accuracy >= 0 && (p.totalAnswered > 0 || p.lastPercent !== undefined))
+      .sort((a, b) => a.accuracy - b.accuracy);
+
+    return withAccuracy.slice(0, 3);
+  }, [progress]);
+
+  function labelForAccuracy(acc: number): string {
+    if (acc < 0.5) return "Needs work";
+    if (acc < 0.8) return "Getting there";
+    return "Strong";
+  }
 
   if (!attempt) {
     return (
@@ -132,6 +220,72 @@ export default function ResultsPage() {
               ) : null}
             </div>
           </div>
+
+          {weakest.length > 0 && (
+            <div className="mx-auto mt-10 max-w-4xl rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-white/80">
+              <h2 className="text-base font-semibold text-white">
+                Where to focus next
+              </h2>
+              <p className="mt-1 text-xs text-white/65">
+                Based on your recent quizzes, these areas look trickiest.
+              </p>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {weakest.map((p) => {
+                  const accPercent = Math.round(p.accuracy * 100);
+                  const label = labelForAccuracy(p.accuracy);
+                  const subjectLabel = p.subject
+                    ? p.subject.charAt(0).toUpperCase() + p.subject.slice(1)
+                    : "GCSE";
+
+                  const href =
+                    p.subject && p.topicId && p.subtopicId
+                      ? `/${p.subject}/${p.topicId}/${p.subtopicId}`
+                      : "/";
+
+                  return (
+                    <Link
+                      key={p.id}
+                      href={href}
+                      className="block rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-xs hover:bg-black/50"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-white">
+                          {subjectLabel}
+                        </span>
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[0.65rem] font-medium"
+                          style={{
+                            backgroundColor:
+                              accPercent < 50
+                                ? "rgba(248,113,113,0.25)"
+                                : accPercent < 80
+                                ? "rgba(251,191,36,0.25)"
+                                : "rgba(16,185,129,0.25)",
+                          }}
+                        >
+                          {label}
+                        </span>
+                      </div>
+
+                      <p className="mt-1 text-white/70">
+                        {p.topicId} · {p.subtopicId}
+                      </p>
+                      <p className="mt-2 text-white/60">
+                        {accPercent}% correct across {p.totalAnswered} questions
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {loadingProgress && (
+                <p className="mt-3 text-[0.7rem] text-white/60">
+                  Updating your progress…
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="mt-10 grid gap-4">
             {attempt.questions.map((q, idx) => (

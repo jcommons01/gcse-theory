@@ -15,6 +15,7 @@ export default function AccountPage() {
   const displayName = user?.displayName || "Your account";
   const email = user?.email || "Not available";
   const [isPro, setIsPro] = useState(false);
+    const [cancelMessage, setCancelMessage] = useState<string | null>(null);
 
   async function handleLogout() {
     try {
@@ -85,9 +86,16 @@ export default function AccountPage() {
 
       if (!res.ok) {
         console.error("Failed to cancel subscription", res.status);
+        setCancelMessage("We couldn't cancel your subscription right now. Please try again in a moment.");
+        return;
       }
+
+      setCancelMessage(
+        "Your Pro subscription has been cancelled. You'll keep access to GCSE Theory Pro until the end of your current billing period."
+      );
     } catch (err) {
       console.error("Error cancelling subscription", err);
+      setCancelMessage("Something went wrong while cancelling. Please refresh and try again.");
     }
   }
 
@@ -171,16 +179,19 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {/* Subscription section */}
+            {/* Upgrade section */}
             <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-6 text-sm text-white/80 backdrop-blur-xl sm:p-8">
+              {cancelMessage && (
+                <div className="mb-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-3 text-xs text-emerald-100">
+                  {cancelMessage}
+                </div>
+              )}
+
               <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs text-white/75">
-                    <span className="h-2 w-2 rounded-full bg-sky-400/80" />
-                    Subscription
-                  </div>
-
-                  <h2 className="mt-3 text-lg font-semibold tracking-tight">Subscription</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    {isPro ? "Subscription" : "Upgrade to Pro"}
+                  </h2>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs font-medium text-white/85">
@@ -192,10 +203,14 @@ export default function AccountPage() {
                     </span>
                   </div>
 
+                  <p className="mt-2 text-xs font-medium text-emerald-200 sm:text-sm">
+                    Pro is £4.99 per month.
+                  </p>
+
                   <p className="mt-3 max-w-xl text-xs text-white/65 sm:text-sm">
                     {isPro
                       ? "You have GCSE Theory Pro. Thank you for supporting the project — you can cancel anytime from this page."
-                      : "You&apos;re currently using the free version of GCSE Theory. It&apos;s designed to give you a calm, low-pressure way to try questions and see if the app suits how you like to revise."}
+                      : "You're on the free plan. It's perfect for trying GCSE Theory, but some subtopics and longer question sets stay locked until you upgrade."}
                   </p>
 
                   <ul className="mt-4 space-y-1.5 text-xs text-white/65 sm:text-sm">
@@ -203,8 +218,8 @@ export default function AccountPage() {
                       <span className="mt-[5px] h-1.5 w-1.5 rounded-full bg-sky-300/80" />
                       <span>
                         {isPro
-                          ? "Full access to Pro question sets as they roll out."
-                          : "Access to a selection of questions in each subject."}
+                          ? "All subjects and subtopics unlocked, with larger question sets."
+                          : "Many subtopics are locked with a Pro badge — upgrading unlocks every topic in Maths, English and Science."}
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
@@ -216,7 +231,7 @@ export default function AccountPage() {
                       <span>
                         {isPro
                           ? "Cancel anytime — your access will last until the end of your current billing period."
-                          : "Ideal if you&apos;re just getting started with GCSE Theory."}
+                          : "Simple monthly subscription via Stripe. Cancel anytime from this page."}
                       </span>
                     </li>
                   </ul>
@@ -244,31 +259,63 @@ export default function AccountPage() {
                   )}
                 </div>
 
-                <div className="mt-2 w-full max-w-xs space-y-3 sm:mt-0">
+                <div className="mt-2 w-full max-w-xs space-y-4 sm:mt-0">
                   {isPro ? (
-                    <button
-                      type="button"
-                      onClick={handleCancelSubscription}
-                      className="w-full rounded-2xl border border-white/15 bg-black/40 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-black/40 transition hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 active:scale-[0.99]"
-                    >
-                      Cancel Pro subscription
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleUpgrade}
-                      className="w-full rounded-2xl bg-gradient-to-r from-cyan-500/90 to-blue-500/90 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:from-cyan-500 hover:to-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 active:scale-[0.99]"
-                    >
-                      Upgrade to Pro
-                    </button>
-                  )}
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleCancelSubscription}
+                        className="w-full rounded-2xl border border-white/15 bg-black/40 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-black/40 transition hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 active:scale-[0.99]"
+                      >
+                        Cancel Pro subscription
+                      </button>
 
-                  <p className="text-[0.7rem] text-white/55">
-                    GCSE Theory Pro will gently unlock full access: all subjects,
-                    larger question sets, progress tools, and future updates. If we add
-                    paid plans, we&apos;ll explain everything clearly before you choose
-                    anything.
-                  </p>
+                      <p className="text-[0.7rem] text-white/55">
+                        Your subscription is managed securely via Stripe. If you ever
+                        change your mind, you can cancel in a couple of clicks and keep
+                        access until the end of your current billing period.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="rounded-2xl border border-cyan-400/40 bg-black/40 p-4 shadow-lg shadow-cyan-500/20">
+                        <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-cyan-200">
+                          GCSE Theory Pro
+                        </p>
+                        <p className="mt-2 text-sm font-semibold text-white">
+                          Unlock every topic, all questions, and future tools.
+                        </p>
+
+                        <ul className="mt-3 space-y-1.5 text-[0.7rem] text-white/75">
+                          <li className="flex items-start gap-2">
+                            <span className="mt-[3px] h-1.5 w-1.5 rounded-full bg-cyan-300" />
+                            <span>Remove all Pro locks in Maths, English and Science.</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="mt-[3px] h-1.5 w-1.5 rounded-full bg-cyan-300/80" />
+                            <span>Bigger question sets for deeper practice and exam-style runs.</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="mt-[3px] h-1.5 w-1.5 rounded-full bg-cyan-300/70" />
+                            <span>Ongoing updates — new questions and revision tools as they ship.</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleUpgrade}
+                        className="w-full rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-cyan-500/30 transition hover:from-cyan-400 hover:to-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 active:scale-[0.99]"
+                      >
+                        Upgrade to Pro — continue to checkout
+                      </button>
+
+                      <p className="text-[0.7rem] text-white/55">
+                        🔒 Secure payment via Stripe. Simple monthly subscription, no
+                        hidden extras, and you can cancel anytime from this page.
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

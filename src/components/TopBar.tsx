@@ -23,6 +23,7 @@ export default function TopBar() {
       { label: "English", href: "/?subject=english" },
       { label: "Science", href: "/?subject=science" },
       { label: "Account", href: "/account" },
+      { label: "How it works", href: "/about" },
     ];
 
     if (user) {
@@ -88,10 +89,10 @@ export default function TopBar() {
 
         <div className="relative flex items-center gap-3">
           <Link
-            href="/about"
+            href="/progress"
             className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10"
           >
-            How it works
+            Progress
           </Link>
 
           <button
